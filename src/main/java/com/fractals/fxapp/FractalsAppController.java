@@ -1,9 +1,8 @@
 package com.fractals.fxapp;
 
-import com.fractals.Test;
+import com.fractals.generators.Mandelbrot;
 import javafx.fxml.FXML;
 import javafx.scene.canvas.Canvas;
-import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.image.PixelWriter;
 import javafx.scene.layout.AnchorPane;
 import javafx.scene.paint.Color;
@@ -19,11 +18,13 @@ public class FractalsAppController {
 
     @FXML
     private void initialize() {
-        anchorPane.prefWidthProperty().addListener((ov, oldValue, newValue) -> canvas.setWidth(newValue.doubleValue()));
-        anchorPane.prefHeightProperty().addListener((ov, oldValue, newValue) -> canvas.setHeight(newValue.doubleValue()));
+        canvas.widthProperty().bind(anchorPane.widthProperty());
+        canvas.heightProperty().bind(anchorPane.heightProperty());
+
+        canvas.widthProperty().addListener((obs, oldVal, newVal) -> redraw());
+        canvas.heightProperty().addListener((obs, oldVal, newVal) -> redraw());
 
         setupMouseListeners();
-        Test.drawRectangle(canvas.getGraphicsContext2D(), 400, 200, 100, 200, Color.DARKORANGE);
         redraw();
     }
 
@@ -52,8 +53,32 @@ public class FractalsAppController {
             //TODO
         });
     }
+    private final Mandelbrot mandelbrot = new Mandelbrot(100);
 
     private void redraw() {
+        int canvasWidth = (int) canvas.getWidth();
+        int canvasHeight = (int) canvas.getHeight();
+        if (canvasWidth <= 0 || canvasHeight <= 0) {
+            return;
+        }
 
+        PixelWriter pw = canvas.getGraphicsContext2D().getPixelWriter();
+        int maxIter = mandelbrot.getMaxIterations();
+
+        for (int py = 0; py < canvasHeight; py++) {
+            double wy = viewport.toWorldY(py, canvasHeight);
+
+            for (int px = 0; px < canvasWidth; px++) {
+                double wx = viewport.toWorldX(px, canvasWidth);
+
+                int iter = mandelbrot.iterations(wx, wy);
+                if (iter == maxIter) {
+                    pw.setColor(px, py, Color.BLACK);
+                } else {
+                    double factor = (double) iter / maxIter;
+                    pw.setColor(px, py, new Color(0.1 * factor, 0.8 * factor, 0.1 * factor, 1));
+                }
+            }
+        }
     }
 }
