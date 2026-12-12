@@ -8,9 +8,9 @@ public class Viewport {
     }
 
     public void reset() {
-        this.minX = 0;
+        this.minX = -5;
         this.maxX = 5;
-        this.minY = 0;
+        this.minY = -5;
         this.maxY = 5;
     }
 

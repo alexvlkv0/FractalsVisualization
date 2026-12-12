@@ -1,8 +1,11 @@
 package com.fractals.fxapp;
 
-import com.fractals.generators.Mandelbrot;
+import com.fractals.variants.Mandelbrot;
+import com.fractals.variants.SierpinskiTriangle;
+import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.scene.canvas.Canvas;
+import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.image.PixelWriter;
 import javafx.scene.layout.AnchorPane;
 import javafx.scene.paint.Color;
@@ -15,6 +18,8 @@ public class FractalsAppController {
     private double lastMouseX;
     private double lastMouseY;
     private final Viewport viewport =  new Viewport();
+
+    private String mode = "Mandelbrot";
 
     @FXML
     private void initialize() {
@@ -54,8 +59,16 @@ public class FractalsAppController {
         });
     }
     private final Mandelbrot mandelbrot = new Mandelbrot(100);
+    private final SierpinskiTriangle sierpinskiTriangle = new SierpinskiTriangle();
 
     private void redraw() {
+        switch (mode) {
+            case "Mandelbrot" -> handleMandelbrotRendering();
+            case "Sierpinski" -> handleSierpinskiTriangle();
+        }
+    }
+
+    private void handleMandelbrotRendering() {
         int canvasWidth = (int) canvas.getWidth();
         int canvasHeight = (int) canvas.getHeight();
         if (canvasWidth <= 0 || canvasHeight <= 0) {
@@ -80,5 +93,36 @@ public class FractalsAppController {
                 }
             }
         }
+    }
+
+    private void handleSierpinskiTriangle() {
+        int canvasWidth = (int) canvas.getWidth();
+        int canvasHeight = (int) canvas.getHeight();
+        if (canvasWidth <= 0 || canvasHeight <= 0) {
+            return;
+        }
+
+        GraphicsContext g = canvas.getGraphicsContext2D();
+        g.clearRect(0, 0, canvasWidth, canvasHeight);
+
+        sierpinskiTriangle.draw(g, viewport, canvasWidth, canvasHeight);
+    }
+
+    @FXML
+    public void onResetViewport(ActionEvent actionEvent) {
+        viewport.reset();
+        redraw();
+    }
+
+    @FXML
+    public void onSelectMandelbrot(ActionEvent actionEvent) {
+        mode = "Mandelbrot";
+        redraw();
+    }
+
+    @FXML
+    public void onSelectSierpinski(ActionEvent actionEvent) {
+        mode = "Sierpinski";
+        redraw();
     }
 }

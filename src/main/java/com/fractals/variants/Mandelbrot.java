@@ -1,6 +1,6 @@
-package com.fractals.generators;
+package com.fractals.variants;
 
-public class Mandelbrot {
+public final class Mandelbrot {
     private int maxIterations;
 
     public Mandelbrot(int maxIterations) {
